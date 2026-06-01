@@ -1,3 +1,4 @@
+```python
 import re
 from io import BytesIO
 
@@ -15,7 +16,7 @@ st.set_page_config(
 )
 
 # =====================================================
-# STYLES
+# STYLING
 # =====================================================
 
 st.markdown("""
@@ -27,7 +28,7 @@ st.markdown("""
 
 .hero {
     background: linear-gradient(135deg,#0f172a,#1e293b);
-    padding: 1.5rem;
+    padding: 1.75rem;
     border-radius: 18px;
     color: white;
     margin-bottom: 1rem;
@@ -39,7 +40,7 @@ st.markdown("""
 
 .hero p {
     margin-top: .5rem;
-    opacity: .85;
+    opacity: .9;
 }
 
 .stTextArea textarea {
@@ -119,7 +120,6 @@ def parse_input(text):
 
         rows.append({
             "Title": title,
-            "Path": path,
             "Full Launch URL": full_url,
             "Content URL": content_url
         })
@@ -142,7 +142,6 @@ def to_excel(df):
 
     return output
 
-
 # =====================================================
 # HEADER
 # =====================================================
@@ -151,8 +150,7 @@ st.markdown("""
 <div class="hero">
     <h1>🚀 AEM Launch URL Converter</h1>
     <p>
-        Paste rows directly from Adobe Experience Manager.
-        Launch pages and regular content pages are automatically detected.
+        Paste rows directly from Adobe Experience Manager and generate clickable URLs.
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -191,10 +189,7 @@ with col2:
 # =====================================================
 
 if reset_clicked:
-
-    for key in list(st.session_state.keys()):
-        del st.session_state[key]
-
+    st.session_state.clear()
     st.rerun()
 
 # =====================================================
@@ -212,13 +207,8 @@ if generate_clicked:
         df = parse_input(text)
 
         if df.empty:
-
-            st.error(
-                "No valid AEM rows were detected."
-            )
-
+            st.error("No valid AEM rows detected.")
         else:
-
             st.session_state.results = df
 
 # =====================================================
@@ -230,7 +220,7 @@ if st.session_state.results is not None:
     df = st.session_state.results
 
     launch_count = (
-        df["Path"]
+        df["Full Launch URL"]
         .str.contains("launch_copy", case=False, na=False)
         .sum()
     )
@@ -245,51 +235,25 @@ if st.session_state.results is not None:
 
     st.divider()
 
-    st.subheader("🔗 Quick Links")
-
-    html_table = """
-    <table style="width:100%; border-collapse: collapse;">
-        <tr>
-            <th style="text-align:left; padding:8px;">Title</th>
-            <th style="text-align:left; padding:8px;">Full Launch URL</th>
-            <th style="text-align:left; padding:8px;">Content URL</th>
-        </tr>
-    """
-
-    for _, row in df.iterrows():
-
-        html_table += f"""
-        <tr>
-            <td style="padding:8px;">{row['Title']}</td>
-            <td style="padding:8px;">
-                <a href="{row['Full Launch URL']}" target="_blank">
-                    Open
-                </a>
-            </td>
-            <td style="padding:8px;">
-                <a href="{row['Content URL']}" target="_blank">
-                    Open
-                </a>
-            </td>
-        </tr>
-        """
-
-    html_table += "</table>"
-
-    st.markdown(
-        html_table,
-        unsafe_allow_html=True
-    )
-
-    st.divider()
-
-    st.subheader("📊 Generated URLs")
+    st.subheader("🔗 Generated Links")
 
     st.dataframe(
         df,
         use_container_width=True,
-        height=500
+        hide_index=True,
+        column_config={
+            "Full Launch URL": st.column_config.LinkColumn(
+                "Full Launch URL",
+                display_text="🔗 Open"
+            ),
+            "Content URL": st.column_config.LinkColumn(
+                "Content URL",
+                display_text="🔗 Open"
+            )
+        }
     )
+
+    st.divider()
 
     excel_data = to_excel(df)
 
@@ -300,7 +264,6 @@ if st.session_state.results is not None:
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.download_button(
             "📊 Download Excel",
             data=excel_data,
@@ -310,7 +273,6 @@ if st.session_state.results is not None:
         )
 
     with col2:
-
         st.download_button(
             "📄 Download CSV",
             data=csv_data,
@@ -318,3 +280,4 @@ if st.session_state.results is not None:
             mime="text/csv",
             use_container_width=True
         )
+```
