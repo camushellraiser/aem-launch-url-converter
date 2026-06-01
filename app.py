@@ -63,11 +63,15 @@ PREFIX = "https://author-prod-use1.aemprod.thermofisher.net/editor.html"
 if "results" not in st.session_state:
     st.session_state.results = None
 
+if "input_text" not in st.session_state:
+    st.session_state.input_text = ""
+
 # =====================================================
 # FUNCTIONS
 # =====================================================
 
 def build_urls(path):
+
     path = path.strip()
 
     if not path:
@@ -79,6 +83,7 @@ def build_urls(path):
     full_url = f"{PREFIX}{path}.html"
 
     if "launch_copy" in path:
+
         first_content = path.find("/content")
         second_content = path.find("/content", first_content + 1)
 
@@ -87,6 +92,7 @@ def build_urls(path):
             content_url = f"{PREFIX}{content_path}.html"
         else:
             content_url = full_url
+
     else:
         content_url = full_url
 
@@ -94,9 +100,11 @@ def build_urls(path):
 
 
 def parse_input(text):
+
     rows = []
 
     for line in text.splitlines():
+
         line = line.strip()
 
         if not line:
@@ -122,6 +130,7 @@ def parse_input(text):
 
 
 def to_excel(df):
+
     output = BytesIO()
 
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
@@ -132,6 +141,7 @@ def to_excel(df):
         )
 
     output.seek(0)
+
     return output
 
 # =====================================================
@@ -154,6 +164,7 @@ st.markdown("""
 text = st.text_area(
     "Paste rows from AEM",
     height=300,
+    key="input_text",
     placeholder="Paste rows copied directly from AEM..."
 )
 
@@ -181,7 +192,18 @@ with col2:
 # =====================================================
 
 if reset_clicked:
+
     st.session_state.clear()
+
+    st.markdown(
+        """
+        <script>
+            window.location.reload();
+        </script>
+        """,
+        unsafe_allow_html=True
+    )
+
     st.rerun()
 
 # =====================================================
@@ -233,14 +255,19 @@ if st.session_state.results is not None:
         df,
         use_container_width=True,
         hide_index=True,
+        height=min(max(len(df) * 42 + 80, 350), 900),
         column_config={
+            "Title": st.column_config.TextColumn(
+                "Title",
+                width="medium"
+            ),
             "Full Launch URL": st.column_config.LinkColumn(
                 "Full Launch URL",
-                display_text="🔗 Open"
+                width="large"
             ),
             "Content URL": st.column_config.LinkColumn(
                 "Content URL",
-                display_text="🔗 Open"
+                width="large"
             )
         }
     )
@@ -249,7 +276,9 @@ if st.session_state.results is not None:
 
     excel_data = to_excel(df)
 
-    csv_data = df.to_csv(index=False).encode("utf-8")
+    csv_data = df.to_csv(
+        index=False
+    ).encode("utf-8")
 
     col1, col2 = st.columns(2)
 
