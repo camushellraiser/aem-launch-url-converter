@@ -1,4 +1,3 @@
-```python
 import re
 from io import BytesIO
 
@@ -27,7 +26,7 @@ st.markdown("""
 }
 
 .hero {
-    background: linear-gradient(135deg,#0f172a,#1e293b);
+    background: linear-gradient(135deg, #0f172a, #1e293b);
     padding: 1.75rem;
     border-radius: 18px;
     color: white;
@@ -36,11 +35,12 @@ st.markdown("""
 
 .hero h1 {
     margin: 0;
+    font-size: 2.2rem;
 }
 
 .hero p {
-    margin-top: .5rem;
-    opacity: .9;
+    margin-top: 0.5rem;
+    opacity: 0.9;
 }
 
 .stTextArea textarea {
@@ -68,7 +68,6 @@ if "results" not in st.session_state:
 # =====================================================
 
 def build_urls(path):
-
     path = path.strip()
 
     if not path:
@@ -80,7 +79,6 @@ def build_urls(path):
     full_url = f"{PREFIX}{path}.html"
 
     if "launch_copy" in path:
-
         first_content = path.find("/content")
         second_content = path.find("/content", first_content + 1)
 
@@ -89,7 +87,6 @@ def build_urls(path):
             content_url = f"{PREFIX}{content_path}.html"
         else:
             content_url = full_url
-
     else:
         content_url = full_url
 
@@ -97,11 +94,9 @@ def build_urls(path):
 
 
 def parse_input(text):
-
     rows = []
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if not line:
@@ -113,7 +108,6 @@ def parse_input(text):
             continue
 
         path = match.group(1)
-
         title = line[:match.start()].strip()
 
         full_url, content_url = build_urls(path)
@@ -128,7 +122,6 @@ def parse_input(text):
 
 
 def to_excel(df):
-
     output = BytesIO()
 
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
@@ -139,7 +132,6 @@ def to_excel(df):
         )
 
     output.seek(0)
-
     return output
 
 # =====================================================
@@ -257,9 +249,7 @@ if st.session_state.results is not None:
 
     excel_data = to_excel(df)
 
-    csv_data = df.to_csv(
-        index=False
-    ).encode("utf-8")
+    csv_data = df.to_csv(index=False).encode("utf-8")
 
     col1, col2 = st.columns(2)
 
